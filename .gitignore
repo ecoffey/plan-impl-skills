@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Claude Code local settings (machine-specific overrides)
+.claude/settings.local.json
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Node (if tooling is added later)
+node_modules/

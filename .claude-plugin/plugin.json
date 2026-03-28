@@ -1,0 +1,19 @@
+{
+  "name": "plan-impl",
+  "description": "Structured plan → implement → verify workflow skills for Claude Code",
+  "version": "1.0.0",
+  "author": {
+    "name": "Eoin Coffey",
+    "email": "ecoffey@gmail.com"
+  },
+  "homepage": "https://github.com/ecoffey/plan-impl-skills",
+  "repository": "https://github.com/ecoffey/plan-impl-skills",
+  "license": "MIT",
+  "keywords": [
+    "planning",
+    "tdd",
+    "workflow",
+    "implementation",
+    "verification"
+  ]
+}
