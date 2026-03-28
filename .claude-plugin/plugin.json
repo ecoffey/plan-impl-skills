@@ -15,5 +15,6 @@
     "workflow",
     "implementation",
     "verification"
-  ]
+  ],
+  "skills": "./skills/"
 }

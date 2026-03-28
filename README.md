@@ -5,13 +5,14 @@ A Claude Code plugin providing a structured plan → implement → verify workfl
 ## Installation
 
 ```bash
-/plugin install ecoffey/plan-impl-skills
+/plugin marketplace add ecoffey/plan-impl-skills
+/plugin install plan-impl-skills@plan-impl
 ```
 
-Or for local development:
+## Local development
 
 ```bash
-claude --plugin-dir /path/to/ecoffey/plan-impl-skills
+claude --plugin-dir /path/to/plan-impl-skills
 ```
 
 Use `/reload-plugins` inside a session to pick up changes without restarting.

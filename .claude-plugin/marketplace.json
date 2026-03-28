@@ -1,0 +1,31 @@
+{
+  "name": "plan-impl-skills",
+  "owner": {
+    "name": "Eoin Coffey",
+    "email": "ecoffey@gmail.com"
+  },
+  "metadata": {
+    "description": "Claude Code plugins by Eoin Coffey",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "plan-impl",
+      "source": "./",
+      "description": "Structured plan, implement, and verify workflow for Claude Code. Design-first development with TDD execution and adversarial verification.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Eoin Coffey"
+      },
+      "category": "development",
+      "keywords": [
+        "planning",
+        "tdd",
+        "workflow",
+        "implementation",
+        "verification",
+        "code-review"
+      ]
+    }
+  ]
+}
