@@ -5,10 +5,16 @@ description: >
   implementation detail plans, surface deviations, and suggest what to persist.
   Use when the user wants to audit completed work, check for drift from the
   plan, or run a post-implementation review.
-argument-hint: [path to plan file or _plans/ slug]
+argument-hint: "[path to plan file or _plans/ slug]"
+allowed-tools:
+  - Bash(bash ./scripts/find-reference.sh:*)
 ---
 
 ## Instructions
+
+### Step 0 — Load design philosophy
+
+Run `bash ./scripts/find-reference.sh PHILOSOPHY.md` to get the resolved path, then read that file. Use any Red Flags or Cross-Check checklists it defines as an active checklist during the adversarial review in Step 3.
 
 ### Step 1 — Locate the plans
 

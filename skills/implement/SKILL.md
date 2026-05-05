@@ -4,10 +4,24 @@ description: >
   Create an implementation detail plan from an approved high-level plan, or
   execute an approved implementation detail plan using TDD.
 disable-model-invocation: true
-argument-hint: [path to plan file]
+argument-hint: "[path to plan file]"
+allowed-tools:
+  - Bash(bash ./scripts/find-reference.sh:*)
 ---
 
 ## Instructions
+
+### Step 0 — Load references
+
+For each reference file, run the resolver and read the result:
+
+```
+bash ./scripts/find-reference.sh PHILOSOPHY.md
+bash ./scripts/find-reference.sh IMPLEMENTATION_STRATEGY.md
+bash ./scripts/find-reference.sh TESTING_STRATEGY.md
+```
+
+Apply these throughout both phases: use PHILOSOPHY.md and RED_FLAGS.md to guide design decisions; follow IMPLEMENTATION_STRATEGY.md and TESTING_STRATEGY.md during Phase B execution.
 
 Determine the current phase by reading the most recent plan in `_plans/`
 (or the file at $ARGUMENTS if provided).
@@ -27,27 +41,28 @@ Create a new file at `_plans/YYYY-MM-DD-HHmm-<slug>-impl.md` with a
 
 Must be specific enough to execute without asking questions.
 
+**CLI and external tool flags:** When a plan references specific CLI flags or
+output formats for external tools (e.g. `--json`, `--format`, subcommand
+names), verify them against `--help` before writing code that depends on them.
+Do not assume flag names or output shapes from documentation or prior
+knowledge — run the tool and check. Record verified shapes in the plan as
+notes (e.g. "verified: `qmd search --json` returns `file`, `title`, `snippet`,
+`score`") so Phase B does not re-discover them.
+
+**CROSS CHECK**: Re-read the high level plan and the implementation plan you just wrote
+and make sure they are consistent with each other. Be thorough. Fix any issues
+you find in the implemenation plan, and share them with the user. If there is ambiguity,
+ask the user what they want to do.
+
 **STOP.** Tell the user the implementation detail is ready for review.
 Do NOT proceed until the user gives an unambiguous go-ahead.
 
 ### Phase B — Implementation detail approved
 
-Execute the plan following TDD:
-
-1. **Red** — write a failing test that captures the desired behaviour before
-   touching production code.
-2. **Green** — write the minimal production code that makes the test pass.
-3. **Refactor** — clean up duplication and awkward structure while keeping
-   tests green.
-
-Never write production code speculatively without a test that exercises it.
-Prefer black-box integration tests over heavily mocked unit tests.
-
-Run tests and validate frequently during implementation — do not wait until
-the end.
-
-After implementation, review your changes to verify they align with both the
-high-level plan and implementation detail, and that documentation updates
-happened appropriately.
+Execute the plan following the strategy defined in IMPLEMENTATION_STRATEGY.md and TESTING_STRATEGY.md loaded in Step 0.
 
 Do **NOT** run `git add` or `git commit` unless the user explicitly asks.
+
+#### Post Implementation Verification
+
+Once the implemenation is finished spawn run the "/verify" skill.

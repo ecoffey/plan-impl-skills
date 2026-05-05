@@ -4,13 +4,19 @@ description: >
   Create a high-level plan for implementing a feature, fixing a bug, or making
   a significant change. Use proactively when the user asks to implement, add,
   build, create, fix, refactor, or change something in the codebase.
-argument-hint: <description of what to implement or fix>
+argument-hint: "<description of what to implement or fix>"
+allowed-tools:
+  - Bash(bash ./scripts/find-reference.sh:*)
 ---
 
 ## Instructions
 
 **DO NOT** enter built-in "Plan mode". Generate plan artifacts that the user
 can review and edit directly.
+
+### Step 0 — Load design philosophy
+
+Run `bash ./scripts/find-reference.sh PHILOSOPHY.md` to get the resolved path, then read that file. Use its principles throughout planning, and work through any Red Flags or Cross-Check checklists it defines when writing the plan.
 
 ### Step 1 — Create the plan file
 
@@ -22,7 +28,7 @@ Write the user's original prompt verbatim into a `## Starting Prompt` section.
 ### Step 2 — Deep research
 
 Research the relevant areas of the codebase thoroughly. Understand functions,
-methods, types and how they relate. Read existing docs and plans for context.
+methods, types, tests, and how they relate. Read existing docs and plans for context.
 
 Also identify which documentation files (README, ARCHITECTURE, DESIGN, CHANGELOG,
 about pages, etc.) exist and whether they need updates to reflect the planned
@@ -36,7 +42,12 @@ Append a **§ High-level plan** section containing:
 - ASCII diagrams of any UI layout changes
 - Code snippets for core domain objects (models, key function signatures,
   DB schema changes, etc.)
+- A summary of what tests will be written or updated
 - Which documentation files need updates and what sections are affected
+
+### Step 4 - Cross Check
+
+Do an adversarial cross check using any Red Flags or Cross-Check checklists present in the loaded PHILOSOPHY.md. For each item that applies to the proposed design, call it out explicitly in the plan with a note on how to mitigate or address it.
 
 ### Step 4 — Stop and wait
 
