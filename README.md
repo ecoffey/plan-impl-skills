@@ -55,6 +55,22 @@ Plan files are designed to be **committed alongside the code they describe**. Ch
 
 The `/plan-impl:process-feedback` skill reads inline comments directly from the plan file, so feedback left during a code review round-trip back into Claude without any copy-paste.
 
+## Reference documents
+
+The plugin ships with default reference documents that inform how the skills plan, implement, and verify code. These live in `skills/references/` and are loaded automatically:
+
+| File | Purpose |
+|------|---------|
+| `PHILOSOPHY.md` | Software design principles (derived from "A Philosophy of Software Design") used during planning and review |
+| `IMPLEMENTATION_STRATEGY.md` | TDD red-green-refactor cycle enforced during implementation |
+| `TESTING_STRATEGY.md` | Testing guidelines: prefer integration tests, minimize mocks, write specific assertions |
+
+### Overriding the defaults
+
+Each reference document can be overridden per project. Place a file with the same name anywhere in your project and the skills will use your version instead of the bundled default. The `find-reference.sh` script (called internally by the skills) searches the project first and falls back to the plugin's `skills/references/` directory.
+
+This lets you commit project-specific philosophy or testing norms alongside your code without forking the plugin.
+
 ## License
 
 MIT
