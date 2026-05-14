@@ -6,7 +6,7 @@ description: >
   build, create, fix, refactor, or change something in the codebase.
 argument-hint: "<description of what to implement or fix>"
 allowed-tools:
-  - Bash(bash ./scripts/find-reference.sh:*)
+  - Bash(bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-reference.sh:*)
 ---
 
 ## Instructions
@@ -16,7 +16,7 @@ can review and edit directly.
 
 ### Step 0 — Load design philosophy
 
-Run `bash ./scripts/find-reference.sh PHILOSOPHY.md` to get the resolved path, then read that file. Use its principles throughout planning, and work through any Red Flags or Cross-Check checklists it defines when writing the plan.
+Run `bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-reference.sh PHILOSOPHY.md` to get the resolved path, then read that file. Use its principles throughout planning, and work through any Red Flags or Cross-Check checklists it defines when writing the plan.
 
 ### Step 1 — Create the plan file
 

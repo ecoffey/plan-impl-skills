@@ -6,16 +6,14 @@ description: >
   asks you to check their comments on a plan.
 argument-hint: "[path to plan file]"
 ---
+allowed-tools:
+  - Bash(bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-reference.sh:*)
 
 ## Instructions
 
 ### Step 0 — Load design philosophy
 
-Locate `PHILOSOPHY.md` by checking these locations in order and reading the first that exists:
-
-1. `philosophy/PHILOSOPHY.md` in the project root
-2. `~/.plan-impl/philosophy/PHILOSOPHY.md`
-3. `../references/PHILOSOPHY.md` (plugin default)
+Run `bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-reference.sh PHILOSOPHY.md` to get the resolved path, then read that file.
 
 Note which location resolved. You will use it in the "Identify reusable feedback" stage.
 
@@ -59,7 +57,7 @@ If feedback is generic/reusable, suggest (but do not automatically make) the app
 | General coding style, conventions, or workflow preferences | `~/CLAUDE.md` (global preferences) |
 | Project-specific conventions or constraints | `AGENTS.md` in the project root |
 | Non-obvious project context or decisions | Project memory in `.claude/memory/` |
-| Design principle or complexity heuristic | The philosophy file resolved in Step 0; if that was the plugin default (`../references/`), suggest `philosophy/` in the project root or `~/.plan-impl/philosophy/` depending on whether it should apply project-wide or globally |
+| Design principle or complexity heuristic | The philosophy file resolved in Step 0; if that was the plugin default (inside `~/.claude/plugins/marketplaces/plan-impl-skills/`), suggest `philosophy/` in the project root or `~/.plan-impl/philosophy/` depending on whether it should apply project-wide or globally |
 
 Present these suggestions clearly so the user can decide what to persist.
 

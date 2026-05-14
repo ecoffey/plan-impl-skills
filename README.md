@@ -11,11 +11,19 @@ A Claude Code plugin providing a structured plan → implement → verify workfl
 
 ## Local development
 
+Symlink the repo into Claude Code's marketplace directory for a persistent local install:
+
 ```bash
-claude --plugin-dir /path/to/plan-impl-skills
+ln -s /path/to/plan-impl-skills ~/.claude/plugins/marketplaces/plan-impl-skills
 ```
 
-Use `/reload-plugins` inside a session to pick up changes without restarting.
+Then install the plugin once inside any Claude Code session:
+
+```bash
+/plugin install plan-impl-skills@plan-impl
+```
+
+Changes to the repo are picked up immediately. Use `/reload-plugins` if a skill doesn't reflect recent edits.
 
 ## Skills
 

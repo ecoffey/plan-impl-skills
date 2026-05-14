@@ -6,7 +6,7 @@ description: >
 disable-model-invocation: true
 argument-hint: "[path to plan file]"
 allowed-tools:
-  - Bash(bash ./scripts/find-reference.sh:*)
+  - Bash(bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-reference.sh:*)
 ---
 
 ## Instructions
@@ -16,9 +16,9 @@ allowed-tools:
 For each reference file, run the resolver and read the result:
 
 ```
-bash ./scripts/find-reference.sh PHILOSOPHY.md
-bash ./scripts/find-reference.sh IMPLEMENTATION_STRATEGY.md
-bash ./scripts/find-reference.sh TESTING_STRATEGY.md
+bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-reference.sh PHILOSOPHY.md
+bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-reference.sh IMPLEMENTATION_STRATEGY.md
+bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-reference.sh TESTING_STRATEGY.md
 ```
 
 Apply these throughout both phases: use PHILOSOPHY.md and RED_FLAGS.md to guide design decisions; follow IMPLEMENTATION_STRATEGY.md and TESTING_STRATEGY.md during Phase B execution.
