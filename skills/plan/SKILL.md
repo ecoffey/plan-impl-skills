@@ -42,8 +42,12 @@ Append a **§ High-level plan** section containing:
 - ASCII diagrams of any UI layout changes
 - Code snippets for core domain objects (models, key function signatures,
   DB schema changes, etc.)
-- A summary of what tests will be written or updated
+- A summary of what tests will be written or updated — list every test by name. If a test from an earlier plan is being deliberately removed or replaced, call it out explicitly with the reason. Do NOT silently drop planned tests when writing implementation detail.
 - Which documentation files need updates and what sections are affected
+
+### Skill authoring conventions
+
+When the plan includes skill definitions (SKILL.md files) that reference other skills in their instructions or error messages, always use the fully qualified `/plugin:skill` name, not the bare `/skill` name. Example: `/plan-impl:handoff`, not `/handoff`.
 
 ### Step 4 - Cross Check
 

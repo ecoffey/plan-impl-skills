@@ -25,6 +25,8 @@ Use `/reload-plugins` inside a session to pick up changes without restarting.
 | implement | `/plan-impl:implement [plan-path]` | No | Creates implementation detail or executes an approved plan with TDD |
 | process-feedback | `/plan-impl:process-feedback [plan-path]` | Yes | Processes inline comments on a plan file |
 | verify | `/plan-impl:verify [plan-path]` | No | Adversarially reviews implementation against the plan, surfaces deviations |
+| handoff | `/plan-impl:handoff <project> [context]` | Yes | Creates a handoff document in `~/.handoff/<project>/` from free-form context or a plan file |
+| pickup | `/plan-impl:pickup [project]` | Yes | Loads the most recent handoff document for a project into the current session |
 
 ## Workflow
 
@@ -33,6 +35,13 @@ Use `/reload-plugins` inside a session to pick up changes without restarting.
 3. `/plan-impl:implement` — Claude writes the implementation detail plan
 4. Review, then `/plan-impl:implement` again — Claude executes using TDD
 5. `/plan-impl:verify` — adversarial review of the implementation against the plan
+
+### Cross-session handoff
+
+To continue work in a new session or a different project directory:
+
+1. `/plan-impl:handoff <project> <context>` — Claude synthesizes a handoff document from your context (free-form text or a plan file path) and writes it to `~/.handoff/<project>/`.
+2. In the new session: `/plan-impl:pickup <project>` — Claude loads the most recent handoff doc and summarizes what to do next.
 
 ## The `_plans/` directory
 
@@ -70,6 +79,42 @@ The plugin ships with default reference documents that inform how the skills pla
 Each reference document can be overridden per project. Place a file with the same name anywhere in your project and the skills will use your version instead of the bundled default. The `find-reference.sh` script (called internally by the skills) searches the project first and falls back to the plugin's `skills/references/` directory.
 
 This lets you commit project-specific philosophy or testing norms alongside your code without forking the plugin.
+
+## The `~/.handoff/` store
+
+The `handoff` and `pickup` skills use a shared directory at `~/.handoff/` to pass context between sessions and projects.
+
+### Directory structure
+
+```
+~/.handoff/
+  <project>/
+    YYYY-MM-DD-HHmm-<slug>-handoff.md   ← most recent is used by /pickup
+    YYYY-MM-DD-HHmm-<slug>-handoff.md
+    ...
+```
+
+Each handoff document contains: Goal, Current state, Next steps, Key files, Open questions, and optional Context snippets.
+
+### Browsing and managing handoffs
+
+```bash
+# List all projects with handoffs
+ls ~/.handoff/
+
+# List handoffs for a specific project
+ls ~/.handoff/my-project/
+
+# View the most recent handoff
+ls ~/.handoff/my-project/ | sort | tail -1 | xargs -I{} cat ~/.handoff/my-project/{}
+
+# Delete all handoffs for a project
+rm -rf ~/.handoff/my-project/
+```
+
+### Known limitation: basename collisions
+
+When `/pickup` is run without an argument it uses the current directory's basename as the project name. Two unrelated repos with the same basename (e.g., `src`) will share a handoff store. Avoid this by always passing an explicit project name.
 
 ## License
 
