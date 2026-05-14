@@ -6,21 +6,53 @@ A Claude Code plugin providing a structured plan → implement → verify workfl
 
 ```bash
 /plugin marketplace add ecoffey/plan-impl-skills
-/plugin install plan-impl-skills@plan-impl
+/plugin install plan-impl@plan-impl-skills
 ```
 
 ## Local development
 
-Symlink the repo into Claude Code's marketplace directory for a persistent local install:
+**1. Symlink the repo** into Claude Code's marketplace directory:
 
 ```bash
 ln -s /path/to/plan-impl-skills ~/.claude/plugins/marketplaces/plan-impl-skills
 ```
 
-Then install the plugin once inside any Claude Code session:
+**2. Register the marketplace** in `~/.claude/settings.json` under `extraKnownMarketplaces`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "plan-impl-skills": {
+      "source": {
+        "source": "directory",
+        "path": "/path/to/plan-impl-skills"
+      }
+    }
+  }
+}
+```
+
+**3. Register the runtime entry** in `~/.claude/plugins/known_marketplaces.json`:
+
+```json
+{
+  "plan-impl-skills": {
+    "source": {
+      "source": "directory",
+      "path": "/path/to/plan-impl-skills"
+    },
+    "installLocation": "/path/to/home/.claude/plugins/marketplaces/plan-impl-skills",
+    "lastUpdated": "2026-01-01T00:00:00.000Z"
+  }
+}
+```
+
+Replace `/path/to/plan-impl-skills` with the absolute path to your clone and `/path/to/home` with your home directory (e.g. `/Users/yourname`).
+
+**4. Install the plugin** inside any Claude Code session:
 
 ```bash
-/plugin install plan-impl-skills@plan-impl
+/plugin install plan-impl@plan-impl-skills
 ```
 
 Changes to the repo are picked up immediately. Use `/reload-plugins` if a skill doesn't reflect recent edits.
