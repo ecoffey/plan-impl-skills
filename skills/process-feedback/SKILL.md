@@ -5,9 +5,10 @@ description: >
   user says they left comments, left feedback, added inline comments, or
   asks you to check their comments on a plan.
 argument-hint: "[path to plan file]"
----
 allowed-tools:
   - Bash(bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-reference.sh:*)
+  - Bash(bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-plans-dir.sh:*)
+---
 
 ## Instructions
 
@@ -17,8 +18,10 @@ Run `bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-re
 
 Note which location resolved. You will use it in the "Identify reusable feedback" stage.
 
+Run `bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-plans-dir.sh` to get the resolved plans directory (referred to as `<plans-dir>` below).
+
 Read the plan file at $ARGUMENTS, or if no argument is given, find the most
-recently modified file in `_plans/` (filenames use UTC timestamp format
+recently modified file in `<plans-dir>` (filenames use UTC timestamp format
 `YYYY-MM-DD-HHmm`).
 
 ### Stage the file before editing

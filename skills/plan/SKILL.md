@@ -7,6 +7,7 @@ description: >
 argument-hint: "<description of what to implement or fix>"
 allowed-tools:
   - Bash(bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-reference.sh:*)
+  - Bash(bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-plans-dir.sh:*)
 ---
 
 ## Instructions
@@ -18,14 +19,18 @@ can review and edit directly.
 
 Run `bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-reference.sh PHILOSOPHY.md` to get the resolved path, then read that file. Use its principles throughout planning, and work through any Red Flags or Cross-Check checklists it defines when writing the plan.
 
-### Step 1 — Create the plan file
+### Step 1 — Resolve the plans directory
 
-Create `_plans/YYYY-MM-DD-HHmm-<slug>-high-level.md` using the current UTC
+Run `bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-plans-dir.sh` to get the resolved plans directory. Use it (referred to as `<plans-dir>` below) everywhere `_plans/` is referenced in this skill.
+
+### Step 2 — Create the plan file
+
+Create `<plans-dir>/YYYY-MM-DD-HHmm-<slug>-high-level.md` using the current UTC
 date and time (format `YYYY-MM-DD-HHmm`).
 
 Write the user's original prompt verbatim into a `## Starting Prompt` section.
 
-### Step 2 — Deep research
+### Step 3 — Deep research
 
 Research the relevant areas of the codebase thoroughly. Understand functions,
 methods, types, tests, and how they relate. Read existing docs and plans for context.
@@ -34,7 +39,7 @@ Also identify which documentation files (README, ARCHITECTURE, DESIGN, CHANGELOG
 about pages, etc.) exist and whether they need updates to reflect the planned
 changes. Note any affected sections.
 
-### Step 3 — Write the high-level plan
+### Step 4 — Write the high-level plan
 
 Append a **§ High-level plan** section containing:
 - Which modules change
@@ -49,11 +54,13 @@ Append a **§ High-level plan** section containing:
 
 When the plan includes skill definitions (SKILL.md files) that reference other skills in their instructions or error messages, always use the fully qualified `/plugin:skill` name, not the bare `/skill` name. Example: `/plan-impl:handoff`, not `/handoff`.
 
-### Step 4 - Cross Check
+### Step 5 — Cross Check
 
 Do an adversarial cross check using any Red Flags or Cross-Check checklists present in the loaded PHILOSOPHY.md. For each item that applies to the proposed design, call it out explicitly in the plan with a note on how to mitigate or address it.
 
-### Step 4 — Stop and wait
+When the plan includes visual styling details (backgrounds, borders, colors, padding, font sizes), explicitly mark each one as **required** or **optional** in the plan. Required items must appear in the impl detail plan as concrete steps. Optional items must be explicitly labelled so the verifier can distinguish intentional omissions from accidents.
+
+### Step 6 — Stop and wait
 
 **STOP.** Tell the user the high-level plan is ready for review. Do NOT proceed
 to implementation detail until the user gives an unambiguous go-ahead

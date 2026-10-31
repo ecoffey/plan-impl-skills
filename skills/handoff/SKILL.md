@@ -13,6 +13,7 @@ allowed-tools:
   - Bash(ls:*)
   - Bash(date:*)
   - Bash(pwd:*)
+  - Bash(bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-plans-dir.sh:*)
 ---
 
 ## Instructions
@@ -36,7 +37,7 @@ Check whether `<context>` looks like a file path (starts with `/`, `~`, `./`, or
 
 Run `pwd` to get the current working directory. Note the directory name — it may inform the handoff if context is sparse.
 
-Check whether a `_plans/` directory exists in the current directory. If it does, list its contents (`ls _plans/`) and note the most recent plan file. Do not read it unless the user's context references it.
+Run `bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-plans-dir.sh` to get the resolved plans directory. Check whether it exists. If it does, list its contents (`ls <resolved-plans-dir>`) and note the most recent plan file. Do not read it unless the user's context references it.
 
 ### Step 4 — Derive the slug
 

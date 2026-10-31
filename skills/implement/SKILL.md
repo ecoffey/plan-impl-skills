@@ -7,6 +7,7 @@ disable-model-invocation: true
 argument-hint: "[path to plan file]"
 allowed-tools:
   - Bash(bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-reference.sh:*)
+  - Bash(bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-plans-dir.sh:*)
 ---
 
 ## Instructions
@@ -23,12 +24,14 @@ bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-referen
 
 Apply these throughout both phases: use PHILOSOPHY.md and RED_FLAGS.md to guide design decisions; follow IMPLEMENTATION_STRATEGY.md and TESTING_STRATEGY.md during Phase B execution.
 
-Determine the current phase by reading the most recent plan in `_plans/`
+Run `bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-plans-dir.sh` to get the resolved plans directory (referred to as `<plans-dir>` below).
+
+Determine the current phase by reading the most recent plan in `<plans-dir>`
 (or the file at $ARGUMENTS if provided).
 
 ### Phase A — High-level plan approved, no implementation detail yet
 
-Create a new file at `_plans/YYYY-MM-DD-HHmm-<slug>-impl.md` with a
+Create a new file at `<plans-dir>/YYYY-MM-DD-HHmm-<slug>-impl.md` with a
 **§ Implementation Detail** section containing:
 - Exhaustive step-by-step instructions
 - Every file touched with exact code snippets
@@ -53,6 +56,14 @@ notes (e.g. "verified: `qmd search --json` returns `file`, `title`, `snippet`,
 and make sure they are consistent with each other. Be thorough. Fix any issues
 you find in the implemenation plan, and share them with the user. If there is ambiguity,
 ask the user what they want to do.
+
+If any step adds, removes, or reorders a field/parameter on an existing type (struct,
+data class, record, etc.), grep for *every* call site that constructs that type
+positionally — across the whole repo, not just the files the plan already intends to
+touch — and confirm each one still binds correctly. A field inserted in the middle of a
+parameter list is the highest-risk case: a positional call written before the change can
+silently rebind an existing argument onto the new parameter instead of failing to
+compile, if the two types happen to unify. List the grep and its result in the impl plan.
 
 **STOP.** Tell the user the implementation detail is ready for review.
 Do NOT proceed until the user gives an unambiguous go-ahead.

@@ -83,9 +83,9 @@ To continue work in a new session or a different project directory:
 1. `/plan-impl:handoff <project> <context>` — Claude synthesizes a handoff document from your context (free-form text or a plan file path) and writes it to `~/.handoff/<project>/`.
 2. In the new session: `/plan-impl:pickup <project>` — Claude loads the most recent handoff doc and summarizes what to do next.
 
-## The `_plans/` directory
+## The plans directory
 
-When you run `/plan-impl:plan`, Claude creates a `_plans/` directory at the root of your project (not this repo). Each feature or change produces up to two plan files:
+When you run `/plan-impl:plan`, Claude creates a plans directory at the root of your project (not this repo) — `_plans/` by default, or a location you've configured (see [Configuring the plans directory](#configuring-the-plans-directory) below). Each feature or change produces up to two plan files:
 
 | File | Purpose |
 |------|---------|
@@ -103,6 +103,47 @@ Plan files are designed to be **committed alongside the code they describe**. Ch
 - An audit trail that links intent (the high-level plan) to execution (the impl plan) to outcome (the code diff)
 
 The `/plan-impl:process-feedback` skill reads inline comments directly from the plan file, so feedback left during a code review round-trip back into Claude without any copy-paste.
+
+## Configuring the plans directory
+
+By default, plan files live in `_plans/` at the root of your project. This is configurable per user (globally) and per project via optional plain-text files under `~/.plan-impl/`. These files are personal to your machine — they are not committed to the target project's repo, so they won't affect teammates running the same skills in the same repo.
+
+### Global default
+
+Write a template to `~/.plan-impl/plans-dir`:
+
+```
+~/plans/<project>
+```
+
+`<project>` is substituted with the basename of the repo root, and a leading `~` expands to your home directory. This applies to any repo that doesn't have a more specific per-project override (see below).
+
+### Per-project override
+
+Per-project overrides live in `~/.plan-impl/projects/`, one file per repo, named after the repo's absolute path with every `/` replaced by `_`. For example, for a repo at `/Users/eoin/workspace/project-x`:
+
+```bash
+mkdir -p ~/.plan-impl/projects
+echo './special-plans' > ~/.plan-impl/projects/_Users_eoin_workspace_project-x
+```
+
+The file's contents can be a relative path (resolved against that repo's root) or an absolute path.
+
+To compute the filename for any repo, run:
+
+```bash
+git -C /path/to/repo rev-parse --show-toplevel | tr '/' '_'
+```
+
+### Resolution order
+
+Most specific wins:
+
+1. `~/.plan-impl/projects/<sanitized-repo-root>`, if it exists and is non-empty
+2. `~/.plan-impl/plans-dir`, with `<project>` substituted, if it exists and is non-empty
+3. `_plans` at the repo root (the default, used whenever neither file applies)
+
+No config, or a repo not mentioned in either file? Plans go to `_plans/` at the repo root, exactly as before — zero behavior change if you don't opt in.
 
 ## Reference documents
 
