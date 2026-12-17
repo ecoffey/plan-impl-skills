@@ -12,8 +12,7 @@
     {
       "name": "plan-impl",
       "source": "./",
-      "description": "Structured plan, implement, and verify workflow for Claude Code. Design-first development with TDD execution and adversarial verification.",
-      "version": "1.0.0",
+      "description": "Structured plan, implement, and verify workflow for Claude Code. Design-first development with TDD execution, adversarial verification, philosophy audits, and Plannotator reviews.",
       "author": {
         "name": "Eoin Coffey"
       },

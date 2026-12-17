@@ -5,55 +5,71 @@ description: >
   where this one left off. Accepts free-form context or a path to a plan file.
   Use when the user says "hand off", "handoff", "create a handoff", or "I want
   to continue this in another session".
-argument-hint: "<project-name> [context or path-to-plan]"
+argument-hint: "[--project <name>] [context or path-to-plan]"
 allowed-tools:
   - Read
   - Write
   - Bash(mkdir -p:*)
   - Bash(ls:*)
+  - Bash(bash ${CLAUDE_PLUGIN_ROOT}/skills/scripts/plan-impl-config.sh:*)
   - Bash(date:*)
-  - Bash(pwd:*)
-  - Bash(bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-plans-dir.sh:*)
+  - Bash(shasum:*)
+  - mcp__plannotator__plannotator
+  - mcp__plannotator__plannotator_inbox
 ---
+
+## Configuration
+
+!`bash ${CLAUDE_PLUGIN_ROOT}/skills/scripts/plan-impl-config.sh`
+
+Current UTC time: !`date -u +%Y-%m-%d-%H%M` (ISO: !`date -u +%Y-%m-%dT%H:%M:%SZ`)
+
+If any line above is not command output, run those commands yourself. Use these values
+everywhere below. Mention any `warning=` lines to the user once.
 
 ## Instructions
 
-### Step 1 — Parse arguments
+### Step 1: Parse arguments
 
-Split `$ARGUMENTS` on the first space:
-- First token = `<project>` (the name of the handoff store directory)
-- Everything after the first space = `<context>`
+Arguments: `$ARGUMENTS`
 
-If `$ARGUMENTS` is empty, stop and ask: "Please provide a project name. Usage: `/handoff <project> [context or plan-file-path]`"
+- If they start with `--project <name>`, the store is `~/.handoff/<name>/` and the rest is
+  `<context>`. Use this to hand off into a different project directory.
+- Otherwise the store is `~/.handoff/<project_key>/` and all of the arguments are `<context>`.
 
-### Step 2 — Determine context source
+`<context>` may be empty: then build the handoff from this conversation.
 
-Check whether `<context>` looks like a file path (starts with `/`, `~`, `./`, or `../`, or ends with `.md`):
-- If it looks like a path and the file exists: read the file. Use its contents as the primary source.
-- If it looks like a path but the file does not exist: warn the user ("Could not find file: <path>") and fall back to treating it as free-form text.
-- Otherwise: treat `<context>` as free-form text.
+### Step 2: Determine the context source
 
-### Step 3 — Gather supplementary context
+Check whether `<context>` looks like a file path (starts with `/`, `~`, `./`, or `../`, or ends
+with `.md`):
+- If it looks like a path and the file exists: read it and use it as the primary source.
+- If it looks like a path but the file does not exist: warn the user ("Could not find file:
+  <path>") and treat it as free-form text.
+- Otherwise: treat it as free-form text, alongside what you know from this conversation.
 
-Run `pwd` to get the current working directory. Note the directory name — it may inform the handoff if context is sparse.
+### Step 3: Gather supplementary context
 
-Run `bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-plans-dir.sh` to get the resolved plans directory. Check whether it exists. If it does, list its contents (`ls <resolved-plans-dir>`) and note the most recent plan file. Do not read it unless the user's context references it.
+List `plans_dir` if it exists and note the most recent plan file. Do not read it unless the
+context references it.
 
-### Step 4 — Derive the slug
+### Step 4: Derive the slug
 
-From the context (whether file-based or free-form), derive a short 2-5 word kebab-case slug that captures the intent of this handoff. Examples:
-- "working on JWT auth refactor" → `jwt-auth-refactor`
-- A plan file titled "Handoff / Pickup Skills" → `handoff-pickup-skills`
-- "fixing the login bug" → `login-bug-fix`
+From the context, derive a short 2-5 word kebab-case slug that captures the intent of this
+handoff. Examples:
+- "working on JWT auth refactor" -> `jwt-auth-refactor`
+- A plan file titled "Handoff / Pickup Skills" -> `handoff-pickup-skills`
+- "fixing the login bug" -> `login-bug-fix`
 
-### Step 5 — Synthesize the handoff document
+### Step 5: Synthesize the handoff document
 
 Write a handoff document using this exact schema:
 
 ```markdown
-# Handoff: <project>
-Generated: <ISO 8601 timestamp, e.g. 2026-05-14T16:45:00Z>
-Source: <"free-form text" | "path/to/file.md">
+# Handoff: <project name or repo basename>
+Generated: <ISO time>
+Repo: <repo_root>
+Source: <"free-form text" | "conversation" | "path/to/file.md">
 
 ## Goal
 One paragraph: what is this project trying to accomplish and why.
@@ -69,7 +85,7 @@ Ordered list of concrete actions the receiving session should take first.
 Each item should be specific enough to act on without ambiguity.
 
 ## Key files
-Paths and one-line descriptions of the most important files.
+Absolute paths and one-line descriptions of the most important files.
 Include any plan files, config files, or source files central to the work.
 
 ## Open questions / blockers
@@ -81,17 +97,16 @@ Short code, config, or command excerpts the next session will need immediately.
 Omit if nothing specific is needed.
 ```
 
-Fill every section. Do not omit sections even if brief. If information is unavailable for a section, say so explicitly rather than leaving it empty.
+Fill every section. If information is unavailable for a section, say so explicitly rather than
+leaving it empty.
 
-### Step 6 — Write the file
+### Step 6: Write the file
 
-Run: `mkdir -p ~/.handoff/<project>`
+Run `mkdir -p <store>` and write the document to `<store>/<UTC time>-<slug>-handoff.md`.
 
-Write the handoff document to:
-`~/.handoff/<project>/YYYY-MM-DD-HHmm-<slug>-handoff.md`
+### Step 7: Confirm
 
-Use the current UTC time for the timestamp (run `date -u +"%Y-%m-%d-%H%M"` to get it).
-
-### Step 7 — Confirm
-
-Print the absolute path of the written file and a one-sentence summary of what was captured.
+Print the absolute path of the written file and a one-sentence summary. Then read
+`${CLAUDE_PLUGIN_ROOT}/skills/shared/REVIEW.md` and run its **Report** with kind "handoff",
+thread `handoff: <slug>`, the handoff file, and that summary plus the pickup command
+(`/plan-impl:pickup`, with `--project <name>` if one was given).

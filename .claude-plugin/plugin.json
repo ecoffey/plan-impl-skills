@@ -1,7 +1,6 @@
 {
   "name": "plan-impl",
-  "description": "Structured plan → implement → verify workflow skills for Claude Code",
-  "version": "1.0.0",
+  "description": "Structured plan → implement → verify workflow skills for Claude Code, reviewed through Plannotator",
   "author": {
     "name": "Eoin Coffey",
     "email": "ecoffey@gmail.com"

@@ -4,42 +4,48 @@ description: >
   Load the most recent handoff document for a project into the current session.
   Use when the user says "pick up", "pickup", "load handoff", "continue from
   handoff", or "what was I working on in <project>".
-argument-hint: "[project-name]"
+argument-hint: "[--project <name>]"
 allowed-tools:
   - Read
   - Bash(ls:*)
-  - Bash(basename:*)
-  - Bash(pwd:*)
+  - Bash(bash ${CLAUDE_PLUGIN_ROOT}/skills/scripts/plan-impl-config.sh:*)
 ---
+
+## Configuration
+
+!`bash ${CLAUDE_PLUGIN_ROOT}/skills/scripts/plan-impl-config.sh`
+
+If the block above is not command output, run that command yourself.
 
 ## Instructions
 
-### Step 1 — Determine the project name
+### Step 1: Find the handoff store
 
-If `$ARGUMENTS` is non-empty: use `$ARGUMENTS` as the project name (trim whitespace).
+Arguments: `$ARGUMENTS`
 
-If `$ARGUMENTS` is empty: run `basename $(pwd)` and use the result as the project name. Tell the user: "No project specified — using current directory name: `<name>`."
+- `--project <name>` (or a bare `<name>`): the store is `~/.handoff/<name>/`.
+- No arguments: the store is `~/.handoff/<project_key>/`. If that store does not exist or holds
+  no `*-handoff.md` files, fall back to the legacy store `~/.handoff/<basename of repo_root>/`
+  and tell the user you used it.
 
-### Step 2 — Find the handoff directory
+If no store exists, stop and tell the user: "No handoff found for this project. Create one with
+`/plan-impl:handoff`."
 
-Check whether `~/.handoff/<project>/` exists:
-- If it does not exist: stop and tell the user "No handoff store found for project '<project>'. Create one with `/handoff <project> <context>`."
+### Step 2: Select the most recent handoff doc
 
-### Step 3 — Select the most recent handoff doc
+List the store and select the lexicographically last `*-handoff.md` (the timestamp prefix makes
+it the most recent). If there is none, stop and tell the user the store is empty.
 
-Run `ls ~/.handoff/<project>/` and sort the results. Select the lexicographically last filename (the timestamp prefix guarantees this is the most recent).
+### Step 3: Read and present it
 
-If the directory is empty: stop and tell the user "The handoff store for '<project>' exists but contains no documents."
+Read the file. Present it in full, then a brief summary:
+- the **Goal** in one sentence
+- the **Next steps** list verbatim
 
-### Step 4 — Read and present the handoff doc
+If its `Repo:` line names a different directory than `repo_root`, say so: the user may want to
+continue there instead.
 
-Read the file at `~/.handoff/<project>/<selected-filename>`.
-
-Present it to the user in full, then print a brief summary:
-- The **Goal** in one sentence
-- The **Next steps** list verbatim
-
-### Step 5 — Offer to continue
+### Step 4: Offer to continue
 
 Ask: "Ready to continue? If yes, I'll start on step 1 of the next steps above."
 

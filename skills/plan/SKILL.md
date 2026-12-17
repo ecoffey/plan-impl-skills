@@ -1,67 +1,105 @@
 ---
 name: plan
 description: >
-  Create a high-level plan for implementing a feature, fixing a bug, or making
-  a significant change. Use proactively when the user asks to implement, add,
-  build, create, fix, refactor, or change something in the codebase.
+  Create a high-level plan for a change that spans multiple files or modules, or
+  needs design decisions. Use when the user asks for a plan, or asks to build or
+  change something non-trivial. Not for one-line fixes or small edits.
 argument-hint: "<description of what to implement or fix>"
 allowed-tools:
-  - Bash(bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-reference.sh:*)
-  - Bash(bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-plans-dir.sh:*)
+  - Bash(bash ${CLAUDE_PLUGIN_ROOT}/skills/scripts/plan-impl-config.sh:*)
+  - Bash(date:*)
+  - Bash(shasum:*)
+  - mcp__plannotator__plannotator
+  - mcp__plannotator__plannotator_inbox
 ---
+
+## Configuration
+
+!`bash ${CLAUDE_PLUGIN_ROOT}/skills/scripts/plan-impl-config.sh`
+
+Current UTC time: !`date -u +%Y-%m-%d-%H%M`
+
+If either line above is not command output, run `bash ${CLAUDE_PLUGIN_ROOT}/skills/scripts/plan-impl-config.sh`
+and `date -u +%Y-%m-%d-%H%M` yourself. Use these values everywhere below. Mention any `warning=`
+lines to the user once.
 
 ## Instructions
 
-**DO NOT** enter built-in "Plan mode". Generate plan artifacts that the user
-can review and edit directly.
+**DO NOT** enter built-in "Plan mode". Generate plan artifacts that the user can review and
+edit directly.
 
-### Step 0 — Load design philosophy
+### Step 0: Load design philosophy
 
-Run `bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-reference.sh PHILOSOPHY.md` to get the resolved path, then read that file. Use its principles throughout planning, and work through any Red Flags or Cross-Check checklists it defines when writing the plan.
+Read the file at `reference.PHILOSOPHY.md`. Use its principles throughout planning, and work
+through any Red Flags or Cross-Check checklists it defines when writing the plan.
 
-### Step 1 — Resolve the plans directory
+### Step 1: Create the plan file
 
-Run `bash ~/.claude/plugins/marketplaces/plan-impl-skills/skills/scripts/find-plans-dir.sh` to get the resolved plans directory. Use it (referred to as `<plans-dir>` below) everywhere `_plans/` is referenced in this skill.
+Create `<plans_dir>/<UTC time>-<slug>-high-level.md`, where `<slug>` is a short kebab-case
+summary of the work. Start it with:
 
-### Step 2 — Create the plan file
+```markdown
+# <Title>
 
-Create `<plans-dir>/YYYY-MM-DD-HHmm-<slug>-high-level.md` using the current UTC
-date and time (format `YYYY-MM-DD-HHmm`).
+Status: draft
 
-Write the user's original prompt verbatim into a `## Starting Prompt` section.
+## Starting Prompt
 
-### Step 3 — Deep research
+<the user's original prompt, verbatim>
+```
 
-Research the relevant areas of the codebase thoroughly. Understand functions,
-methods, types, tests, and how they relate. Read existing docs and plans for context.
+### Step 2: Deep research
 
-Also identify which documentation files (README, ARCHITECTURE, DESIGN, CHANGELOG,
-about pages, etc.) exist and whether they need updates to reflect the planned
-changes. Note any affected sections.
+Research the relevant areas of the codebase thoroughly. Understand functions, methods, types,
+tests, and how they relate. Read existing docs and plans for context.
 
-### Step 4 — Write the high-level plan
+Also identify which documentation files (README, ARCHITECTURE, DESIGN, CHANGELOG, about pages,
+etc.) exist and whether they need updates to reflect the planned changes. Note any affected
+sections.
+
+### Step 3: Write the high-level plan
 
 Append a **§ High-level plan** section containing:
 - Which modules change
 - Mermaid diagrams of how data or UX will flow differently
 - ASCII diagrams of any UI layout changes
-- Code snippets for core domain objects (models, key function signatures,
-  DB schema changes, etc.)
-- A summary of what tests will be written or updated — list every test by name. If a test from an earlier plan is being deliberately removed or replaced, call it out explicitly with the reason. Do NOT silently drop planned tests when writing implementation detail.
+- Code snippets for core domain objects (models, key function signatures, DB schema changes, etc.)
+- A summary of what tests will be written or updated: list every test by name. If a test from
+  an earlier plan is being deliberately removed or replaced, call it out explicitly with the
+  reason. Do NOT silently drop planned tests when writing implementation detail.
 - Which documentation files need updates and what sections are affected
+
+When the plan includes visual styling details (backgrounds, borders, colors, padding, font
+sizes), mark each one as **required** or **optional**. Required items must appear in the impl
+detail plan as concrete steps; optional items must be labelled so the verifier can tell
+intentional omissions from accidents.
 
 ### Skill authoring conventions
 
-When the plan includes skill definitions (SKILL.md files) that reference other skills in their instructions or error messages, always use the fully qualified `/plugin:skill` name, not the bare `/skill` name. Example: `/plan-impl:handoff`, not `/handoff`.
+When the plan includes skill definitions (SKILL.md files) that reference other skills in their
+instructions or error messages, always use the fully qualified `/plugin:skill` name, not the
+bare `/skill` name. Example: `/plan-impl:handoff`, not `/handoff`.
 
-### Step 5 — Cross Check
+When a skill passes `$ARGUMENTS` (or any user-supplied value) to a shell command, it must tell
+Claude to single-quote each argument. Unquoted, the shell expands globs and splits words before
+the command sees them.
 
-Do an adversarial cross check using any Red Flags or Cross-Check checklists present in the loaded PHILOSOPHY.md. For each item that applies to the proposed design, call it out explicitly in the plan with a note on how to mitigate or address it.
+### Step 4: Cross check
 
-When the plan includes visual styling details (backgrounds, borders, colors, padding, font sizes), explicitly mark each one as **required** or **optional** in the plan. Required items must appear in the impl detail plan as concrete steps. Optional items must be explicitly labelled so the verifier can distinguish intentional omissions from accidents.
+Do an adversarial cross check using any Red Flags or Cross-Check checklists in PHILOSOPHY.md.
+For each item that applies to the proposed design, call it out explicitly in the plan with a
+note on how to mitigate or address it. End the plan with an **Open questions** section for
+anything only the user can decide, each with your recommendation.
 
-### Step 6 — Stop and wait
+### Step 5: Gate
 
-**STOP.** Tell the user the high-level plan is ready for review. Do NOT proceed
-to implementation detail until the user gives an unambiguous go-ahead
-(e.g. "go ahead", "looks good", "go").
+Read `${CLAUDE_PLUGIN_ROOT}/skills/shared/REVIEW.md` and run its **Gate** with:
+- stage: "high-level plan"
+- slug: the plan's slug
+- files: the high-level plan
+- next: "write the implementation-detail plan"
+- on_approve: "set Status to approved, then invoke `plan-impl:implement` with the Skill tool,
+  argument `<slug>`"
+
+Ask the plan's Open questions as extra `:::question` blocks in the same message (inbox) or in
+chat (annotate). Do NOT write implementation detail until the gate is approved.
